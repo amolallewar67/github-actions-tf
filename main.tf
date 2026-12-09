@@ -1,17 +1,15 @@
 
-resource "aws_vpc" "myvpc" {
-  cidr_block = "10.0.0.0/16"
+resource "aws_subnet" "test"{
+    vpc_id = aws_vpc.dev.id
+    cidr_block = var.subnet_cidr
+    tags = {
+        Name = "dev-subnet"
+    }
 
-  tags = {
-    Name = "terraform-vpc"
-  }
 }
-
-resource "aws_subnet" "pubsubnet" {
-  vpc_id     = aws_vpc.myvpc.id
-  cidr_block = "10.0.1.0/24"
-
-  tags = {
-    Name = "public-subnet"
-  }
-}
+resource "aws_vpc" "dev" {
+    cidr_block = var.vpc_cidr
+    tags = {
+        Name = "dev-vpc"
+    }
+  
