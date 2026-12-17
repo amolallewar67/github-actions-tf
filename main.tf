@@ -12,4 +12,5 @@ resource "aws_vpc" "dev" {
     tags = {
         Name = "dev-vpc"
     }
+}
   
