@@ -1,46 +1,69 @@
 
-name: Terraform CI/CD
+name: Terraform AWS CI/CD
 
 on:
   push:
     branches:
       - main
+
   pull_request:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
   terraform:
+    name: Terraform Deployment
     runs-on: ubuntu-latest
 
-    defaults:
-      run:
-        working-directory: EKS-Terraform
-
     steps:
-      - name: Checkout
+      # Step 1: Checkout repository
+      - name: Checkout Code
         uses: actions/checkout@v4
 
+      # Step 2: Setup Terraform
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
         with:
           terraform_wrapper: false
 
-      - name: Check Terraform files
-        run: ls -la
+      # Step 3: Configure AWS Credentials
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ap-south-1
 
+      # Step 4: Verify AWS Connection
+      - name: Verify AWS Identity
+        run: aws sts get-caller-identity
+
+      # Step 5: Check Terraform Files
+      - name: List Terraform Files
+        run: |
+          pwd
+          ls -la
+
+      # Step 6: Terraform Format
       - name: Terraform Format
         run: terraform fmt -check -recursive
 
+      # Step 7: Terraform Init
       - name: Terraform Init
         run: terraform init
 
+      # Step 8: Terraform Validate
       - name: Terraform Validate
         run: terraform validate
 
+      # Step 9: Terraform Plan
       - name: Terraform Plan
         run: terraform plan -out=tfplan
 
+      # Step 10: Terraform Apply
       - name: Terraform Apply
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: terraform apply -auto-approve tfplan
